@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6fb">
+  <title>Laboratorio de movimiento</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --fondo: #f3f6fb;
+      --superficie: #fff;
+      --texto: #17243b;
+      --suave: #66748b;
+      --borde: #e2e8f0;
+      --azul: #3569e8;
+      --azul-oscuro: #2453c7;
+      --azul-claro: #edf3ff;
+      --verde: #138a68;
+      --rojo: #c33b4c;
+      --sombra: 0 12px 32px rgb(22 39 69 / 7%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+
+    button, input, select { font: inherit; }
+
+    .contenedor {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 32px clamp(16px, 4vw, 48px) 48px;
+    }
+
+    .encabezado { margin-bottom: 24px; }
+    .sobrelinea {
+      margin: 0 0 8px;
+      color: var(--azul);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.4rem); letter-spacing: -.04em; }
+    .introduccion { max-width: 680px; margin: 8px 0 0; color: var(--suave); line-height: 1.6; }
+
+    .disposicion {
+      display: grid;
+      grid-template-columns: minmax(290px, 350px) minmax(0, 1fr);
+      align-items: start;
+      gap: 20px;
+    }
+
+    .panel, .tarjeta {
+      border: 1px solid var(--borde);
+      border-radius: 18px;
+      background: var(--superficie);
+      box-shadow: var(--sombra);
+    }
+
+    .panel { padding: 18px; }
+    .panel h2, .tarjeta h2 { margin: 0; font-size: 1.05rem; }
+    .subtitulo { margin: 6px 0 14px; color: var(--suave); font-size: .86rem; line-height: 1.5; }
+    .rejilla-controles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+    .campo { min-width: 0; margin-bottom: 10px; }
+    .campo label {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: .8rem;
+      font-weight: 650;
+    }
+    .metadatos { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; color: var(--suave); font-size: .7rem; font-weight: 500; line-height: 1.25; text-align: right; }
+    .unidad { color: var(--suave); font-weight: 500; white-space: nowrap; }
+    .limite { color: #8290a4; font-size: .62rem; font-weight: 500; white-space: nowrap; }
+    input, select {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 9px;
+      border: 1px solid #d5deeb;
+      border-radius: 9px;
+      outline: none;
+      background: #fff;
+      color: var(--texto);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 3px rgb(53 105 232 / 13%);
+    }
+    input:disabled { background: #f3f5f9; color: #8490a2; }
+    input[aria-invalid="true"] { border-color: var(--rojo); background: #fff8f8; }
+    .ayuda { margin: 4px 0 0; color: var(--suave); font-size: .7rem; line-height: 1.4; }
+    .etiqueta-seccion {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0 6px;
+      color: #53627a;
+      font-size: .66rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .etiqueta-seccion::after { height: 1px; flex: 1; background: var(--borde); content: ""; }
+    .campo-completo, .etiqueta-seccion, .pista, .error, .botones { grid-column: 1 / -1; }
+    .pista {
+      margin: 5px 0 0;
+      padding: 8px 10px;
+      border: 1px solid #dfe8ff;
+      border-radius: 11px;
+      background: var(--azul-claro);
+      color: #405880;
+      font-size: .78rem;
+      line-height: 1.5;
+    }
+
+    .error {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border: 1px solid #f0c4ca;
+      border-radius: 10px;
+      background: #fff3f4;
+      color: #9c2637;
+      font-size: .84rem;
+      line-height: 1.45;
+    }
+    .error[hidden] { display: none; }
+
+    .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    button {
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background .15s, transform .15s, border-color .15s;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    .primario { background: var(--azul); color: #fff; }
+    .primario:hover:not(:disabled) { background: var(--azul-oscuro); }
+    .secundario { border-color: var(--borde); background: #fff; color: var(--texto); }
+    .guardar { grid-column: 1 / -1; background: #eaf0ff; color: #284fb1; }
+
+    .columna-derecha { display: grid; gap: 20px; min-width: 0; }
+    .tarjeta { padding: 20px; min-width: 0; }
+    .cabecera-canvas {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .estado {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef2f8;
+      color: #526078;
+      font-size: .76rem;
+      font-weight: 700;
+    }
+    .estado[data-estado="En curso"] { background: #e9f1ff; color: #315dc2; }
+    .estado[data-estado="Pausada"] { background: #fff3dc; color: #976315; }
+    .estado[data-estado="Completada"] { background: #e5f6ef; color: #167451; }
+    .envoltura-canvas {
+      overflow: hidden;
+      border: 1px solid #e6ecf4;
+      border-radius: 13px;
+      background: #f8fbff;
+    }
+    canvas { display: block; width: 100%; height: 360px; }
+    .nota-canvas { margin: 10px 0 0; color: var(--suave); font-size: .76rem; }
+
+    .metricas {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metrica { padding: 12px; border: 1px solid var(--borde); border-radius: 12px; background: #fff; }
+    .metrica span { display: block; color: var(--suave); font-size: .73rem; }
+    .metrica strong { display: block; overflow-wrap: anywhere; margin-top: 5px; font-size: 1.03rem; font-variant-numeric: tabular-nums; }
+    .ecuacion {
+      margin: 14px 0 0;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: #f5f7fb;
+      color: #43516a;
+      font-size: .82rem;
+      line-height: 1.55;
+    }
+    .resultado {
+      margin: 10px 0 0;
+      color: var(--verde);
+      font-size: .88rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .resultado[hidden] { display: none; }
+
+    .tabla-contenedor { overflow-x: auto; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .78rem; white-space: nowrap; }
+    th, td { padding: 10px 9px; border-bottom: 1px solid var(--borde); }
+    th { color: var(--suave); font-size: .72rem; font-weight: 700; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .vacio { color: var(--suave); text-align: center; white-space: normal; }
+    .tabla-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tabla-cabecera button { min-height: 36px; font-size: .78rem; }
+
+    @media (max-width: 900px) {
+      .disposicion { grid-template-columns: 1fr; }
+      .panel { order: 1; }
+      .columna-derecha { order: 2; }
+      .rejilla-controles { gap: 0 14px; }
+    }
+
+    @media (max-width: 560px) {
+      .contenedor { padding-top: 22px; }
+      .rejilla-controles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+      .metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tarjeta, .panel { padding: 15px; }
+      canvas { height: 300px; }
+    }
+    @media (max-width: 360px) {
+      .rejilla-controles { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="contenedor">
+    <header class="encabezado">
+      <p class="sobrelinea">Física interactiva</p>
+      <h1>Laboratorio de movimiento</h1>
+      <p class="introduccion">Ajusta las condiciones iniciales, observa el movimiento en tiempo real y compara los resultados de distintas simulaciones.</p>
+    </header>
+
+    <div class="disposicion">
+      <section class="panel" aria-labelledby="titulo-controles">
+        <h2 id="titulo-controles">Parámetros</h2>
+        <p class="subtitulo">Configura el movimiento. Los límites de cada valor aparecen junto a su unidad.</p>
+        <div class="rejilla-controles">
+          <div class="campo campo-completo">
+            <label for="modo">Modo de movimiento</label>
+            <select id="modo">
+              <option value="horizontal">Movimiento horizontal (MRUA)</option>
+              <option value="caida">Caída desde reposo (gravedad + aire)</option>
+              <option value="vertical">Lanzamiento vertical</option>
+            </select>
+          </div>
+          <p class="etiqueta-seccion">Condiciones iniciales</p>
+          <div class="campo">
+            <label for="masa"><span>Masa</span><span class="metadatos"><span class="unidad">kg</span><small class="limite" id="rango-masa"></small></span></label>
+            <input id="masa" type="number" min="0.1" max="1000" step="any" value="1" inputmode="decimal">
+          </div>
+          <div class="campo" id="campo-velocidad">
+            <label for="velocidad"><span>Velocidad inicial</span><span class="metadatos"><span class="unidad">m/s</span><small class="limite" id="rango-velocidad"></small></span></label>
+            <input id="velocidad" type="number" min="-50" max="50" step="any" value="4" inputmode="decimal">
+            <p class="ayuda" id="ayuda-velocidad">Positiva hacia la derecha.</p>
+          </div>
+          <div class="campo" id="campo-altura">
+            <label for="altura"><span>Altura inicial</span><span class="metadatos"><span class="unidad">m</span><small class="limite" id="rango-altura"></small></span></label>
+            <input id="altura" type="number" min="0" max="10000" step="any" value="20" inputmode="decimal">
+          </div>
+          <div class="campo">
+            <label for="duracion"><span>Duración</span><span class="metadatos"><span class="unidad">s</span><small class="limite" id="rango-duracion"></small></span></label>
+            <input id="duracion" type="number" min="0.1" max="120" step="any" value="5" inputmode="decimal">
+          </div>
+          <p class="etiqueta-seccion" id="titulo-dinamica">Dinámica horizontal</p>
+          <div class="campo" id="campo-aceleracion">
+            <label for="aceleracion"><span>Aceleración manual</span><span class="metadatos"><span class="unidad">m/s²</span><small class="limite" id="rango-aceleracion"></small></span></label>
+            <input id="aceleracion" type="number" min="-100" max="100" step="any" value="0" inputmode="decimal">
+          </div>
+          <div class="campo" id="campo-fuerza">
+            <label for="fuerza"><span>Fuerza aplicada</span><span class="metadatos"><span class="unidad">N</span><small class="limite" id="rango-fuerza"></small></span></label>
+            <input id="fuerza" type="number" min="-10000" max="10000" step="any" value="0" inputmode="decimal">
+          </div>
+          <div class="campo" id="campo-gravedad">
+            <label for="gravedad"><span>Gravedad</span><span class="metadatos"><span class="unidad">m/s²</span><small class="limite" id="rango-gravedad"></small></span></label>
+            <input id="gravedad" type="number" min="0" max="30" step="any" value="9.8" inputmode="decimal">
+            <p class="ayuda">Tierra: 9,8 · Luna: 1,62</p>
+          </div>
+          <div class="campo" id="campo-resistencia">
+            <label for="resistencia"><span>Resistencia del aire</span><span class="metadatos"><span class="unidad">kg/m</span><small class="limite" id="rango-resistencia"></small></span></label>
+            <input id="resistencia" type="number" min="0" max="0.5" step="any" value="0.15" inputmode="decimal">
+            <p class="ayuda">0 = sin aire; mayor valor = más arrastre.</p>
+          </div>
+          <p class="pista" id="pista-modo">Consejo: compara 1 kg y 300 kg manteniendo la altura y k constantes. La resistencia depende de la velocidad y la masa del objeto.</p>
+          <div id="mensaje-error" class="error" role="alert" hidden></div>
+          <div class="botones">
+            <button id="iniciar" class="primario" type="button">Iniciar</button>
+            <button id="pausar" class="secundario" type="button" disabled>Pausar</button>
+            <button id="reiniciar" class="secundario" type="button">Reiniciar</button>
+            <button id="guardar" class="guardar" type="button" disabled>Guardar simulación</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="columna-derecha">
+        <section class="tarjeta" aria-labelledby="titulo-visualizacion">
+          <div class="cabecera-canvas">
+            <div>
+              <h2 id="titulo-visualizacion">Visualización</h2>
+              <p class="subtitulo" style="margin-bottom:0">Mueve los controles y observa cómo responde el cuerpo.</p>
+            </div>
+            <span id="estado" class="estado" data-estado="Lista" aria-live="polite">Lista</span>
+          </div>
+          <div class="envoltura-canvas">
+            <canvas id="lienzo" aria-label="Animación del movimiento del cuerpo"></canvas>
+          </div>
+          <p class="nota-canvas" id="nota-escala">Cuadrícula en metros · el tamaño del objeto es ilustrativo, no está a escala.</p>
+          <div class="metricas" aria-live="polite">
+            <div class="metrica"><span>Tiempo actual</span><strong id="valor-tiempo">0.00 s</strong></div>
+            <div class="metrica"><span>Posición (x, y)</span><strong id="valor-posicion">0.00, 20.00 m</strong></div>
+            <div class="metrica"><span>Velocidad</span><strong id="valor-velocidad">4.00 m/s</strong></div>
+            <div class="metrica"><span>Aceleración neta</span><strong id="valor-aceleracion">0.00 m/s²</strong></div>
+          </div>
+          <p class="ecuacion" id="ecuacion">x = v₀·t + ½·a·t²; v = v₀ + a·t. En MRUA, a neta = aceleración manual + fuerza / masa.</p>
+          <p class="resultado" id="resultado" role="status" hidden></p>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-comparacion">
+          <div class="tabla-cabecera">
+            <h2 id="titulo-comparacion">Comparación de simulaciones</h2>
+            <button id="limpiar" class="secundario" type="button">Limpiar tabla</button>
+          </div>
+          <div class="tabla-contenedor">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Modo</th><th>m (kg)</th><th>v₀ (m/s)</th><th>a manual (m/s²)</th>
+                  <th>F (N)</th><th>a final (m/s²)</th><th>g (m/s²)</th><th>k aire (kg/m)</th><th>h₀ (m)</th><th>t límite (s)</th>
+                  <th>Posición final (x, y) m</th><th>v final (m/s)</th><th>Tiempo transcurrido (s)</th>
+                </tr>
+              </thead>
+              <tbody id="filas-simulaciones">
+                <tr id="fila-vacia"><td class="vacio" colspan="14">Todavía no hay simulaciones guardadas.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const elementos = {
+      modo: document.querySelector("#modo"),
+      masa: document.querySelector("#masa"),
+      velocidad: document.querySelector("#velocidad"),
+      aceleracion: document.querySelector("#aceleracion"),
+      fuerza: document.querySelector("#fuerza"),
+      gravedad: document.querySelector("#gravedad"),
+      resistencia: document.querySelector("#resistencia"),
+      duracion: document.querySelector("#duracion"),
+      altura: document.querySelector("#altura"),
+      campoAceleracion: document.querySelector("#campo-aceleracion"),
+      campoFuerza: document.querySelector("#campo-fuerza"),
+      campoGravedad: document.querySelector("#campo-gravedad"),
+      campoResistencia: document.querySelector("#campo-resistencia"),
+      campoAltura: document.querySelector("#campo-altura"),
+      ayudaVelocidad: document.querySelector("#ayuda-velocidad"),
+      pistaModo: document.querySelector("#pista-modo"),
+      mensajeError: document.querySelector("#mensaje-error"),
+      iniciar: document.querySelector("#iniciar"),
+      pausar: document.querySelector("#pausar"),
+      reiniciar: document.querySelector("#reiniciar"),
+      guardar: document.querySelector("#guardar"),
+      limpiar: document.querySelector("#limpiar"),
+      estado: document.querySelector("#estado"),
+      resultado: document.querySelector("#resultado"),
+      ecuacion: document.querySelector("#ecuacion"),
+      lienzo: document.querySelector("#lienzo"),
+      filas: document.querySelector("#filas-simulaciones"),
+      filaVacia: document.querySelector("#fila-vacia")
+    };
+
+    const contexto = elementos.lienzo.getContext("2d");
+    const nombresModos = {
+      horizontal: "Horizontal",
+      caida: "Caída desde el reposo",
+      vertical: "Lanzamiento vertical"
+    };
+    const limites = {
+      masa: { id: "masa", min: 0.1, max: 1000, unidad: "kg", nombre: "La masa" },
+      velocidadInicial: { id: "velocidad", min: -50, max: 50, unidad: "m/s", nombre: "La velocidad inicial" },
+      aceleracionManual: { id: "aceleracion", min: -100, max: 100, unidad: "m/s²", nombre: "La aceleración manual" },
+      fuerza: { id: "fuerza", min: -10000, max: 10000, unidad: "N", nombre: "La fuerza aplicada" },
+      gravedad: { id: "gravedad", min: 0, max: 30, unidad: "m/s²", nombre: "La gravedad" },
+      resistencia: { id: "resistencia", min: 0, max: 0.5, unidad: "kg/m", nombre: "La resistencia del aire" },
+      duracion: { id: "duracion", min: 0.1, max: 120, unidad: "s", nombre: "La duración" },
+      alturaInicial: { id: "altura", min: 0, max: 10000, unidad: "m", nombre: "La altura inicial" }
+    };
+
+    let estado = "Lista";
+    let configuracion = null;
+    let tiempoActual = 0;
+    let estadoVertical = { altura: 0, velocidad: 0 };
+    let marcaTiempo = null;
+    let idAnimacion = null;
+    let corridaFinalizada = false;
+    let simulacionesGuardadas = 0;
+
+    function numero(id) {
+      const entrada = document.querySelector(`#${id}`);
+      return entrada.value.trim() === "" ? Number.NaN : Number(entrada.value);
+    }
+
+    function configurarLimites() {
+      for (const [clave, rango] of Object.entries(limites)) {
+        const entrada = document.querySelector(`#${rango.id}`);
+        entrada.min = String(rango.min);
+        entrada.max = String(rango.max);
+        entrada.title = `${rango.nombre}: entre ${formatearRango(rango.min)} y ${formatearRango(rango.max)} ${rango.unidad}.`;
+        document.querySelector(`#rango-${rango.id}`).textContent =
+          `${formatearRango(rango.min)}–${formatearRango(rango.max)}`;
+      }
+    }
+
+    function leerConfiguracion() {
+      const datos = {
+        modo: elementos.modo.value,
+        masa: numero("masa"),
+        velocidadInicial: numero("velocidad"),
+        aceleracionManual: numero("aceleracion"),
+        fuerza: numero("fuerza"),
+        gravedad: numero("gravedad"),
+        resistencia: numero("resistencia"),
+        duracion: numero("duracion"),
+        alturaInicial: numero("altura")
+      };
+      const activas = datos.modo === "horizontal"
+        ? new Set(["masa", "velocidadInicial", "aceleracionManual", "fuerza", "duracion"])
+        : new Set(["masa", "gravedad", "resistencia", "duracion", "alturaInicial"]);
+      if (datos.modo === "vertical") activas.add("velocidadInicial");
+
+      for (const rango of Object.values(limites)) {
+        document.querySelector(`#${rango.id}`).removeAttribute("aria-invalid");
+      }
+
+      for (const [clave, valor] of Object.entries(datos)) {
+        if (clave === "modo" || !activas.has(clave)) continue;
+        const rango = limites[clave];
+        if (!Number.isFinite(valor) || valor < rango.min || valor > rango.max) {
+          document.querySelector(`#${rango.id}`).setAttribute("aria-invalid", "true");
+          throw new Error(`${rango.nombre}: ingresa un valor entre ${formatearRango(rango.min)} y ${formatearRango(rango.max)} ${rango.unidad}.`);
+        }
+      }
+
+      datos.aceleracionNeta = datos.modo === "horizontal"
+        ? datos.aceleracionManual + datos.fuerza / datos.masa
+        : -datos.gravedad - (datos.resistencia / datos.masa)
+          * (datos.modo === "caida" ? 0 : datos.velocidadInicial)
+          * Math.abs(datos.modo === "caida" ? 0 : datos.velocidadInicial);
+      return datos;
+    }
+
+    function aceleracionVertical(velocidad) {
+      return -configuracion.gravedad
+        - (configuracion.resistencia / configuracion.masa) * velocidad * Math.abs(velocidad);
+    }
+
+    function reiniciarEstadoVertical() {
+      if (!configuracion || configuracion.modo === "horizontal") return;
+      estadoVertical = {
+        altura: configuracion.alturaInicial,
+        velocidad: configuracion.modo === "caida" ? 0 : configuracion.velocidadInicial
+      };
+    }
+
+    function derivadaVertical(estado) {
+      return {
+        altura: estado.velocidad,
+        velocidad: aceleracionVertical(estado.velocidad)
+      };
+    }
+
+    function pasoVertical(estado, dt) {
+      const k1 = derivadaVertical(estado);
+      const k2 = derivadaVertical({
+        altura: estado.altura + k1.altura * dt / 2,
+        velocidad: estado.velocidad + k1.velocidad * dt / 2
+      });
+      const k3 = derivadaVertical({
+        altura: estado.altura + k2.altura * dt / 2,
+        velocidad: estado.velocidad + k2.velocidad * dt / 2
+      });
+      const k4 = derivadaVertical({
+        altura: estado.altura + k3.altura * dt,
+        velocidad: estado.velocidad + k3.velocidad * dt
+      });
+      return {
+        altura: estado.altura + dt * (k1.altura + 2 * k2.altura + 2 * k3.altura + k4.altura) / 6,
+        velocidad: estado.velocidad + dt * (k1.velocidad + 2 * k2.velocidad + 2 * k3.velocidad + k4.velocidad) / 6
+      };
+    }
+
+    function calcular(t) {
+      if (configuracion.modo === "horizontal") {
+        const x = configuracion.velocidadInicial * t
+          + 0.5 * configuracion.aceleracionNeta * t * t;
+        return {
+          x,
+          y: 0,
+          velocidad: configuracion.velocidadInicial + configuracion.aceleracionNeta * t,
+          aceleracion: configuracion.aceleracionNeta
+        };
+      }
+
+      return {
+        x: 0,
+        y: Math.max(0, estadoVertical.altura),
+        velocidad: estadoVertical.velocidad,
+        aceleracion: aceleracionVertical(estadoVertical.velocidad)
+      };
+    }
+
+    function actualizarModo() {
+      const esHorizontal = elementos.modo.value === "horizontal";
+      elementos.campoAceleracion.hidden = !esHorizontal;
+      elementos.campoFuerza.hidden = !esHorizontal;
+      elementos.campoGravedad.hidden = esHorizontal;
+      elementos.campoResistencia.hidden = esHorizontal;
+      elementos.campoAltura.hidden = esHorizontal;
+      document.querySelector("#titulo-dinamica").textContent = esHorizontal ? "Dinámica horizontal" : "Gravedad y aire";
+      elementos.pistaModo.textContent = esHorizontal
+        ? "En MRUA se suman la aceleración manual y la que produce la fuerza (F / m)."
+        : "Compara 1 kg y 300 kg con la misma altura y k: el arrastre afecta más al ligero. k resume la forma y el área; usa k = 0 para simular el vacío.";
+      elementos.ayudaVelocidad.textContent = elementos.modo.value === "vertical"
+        ? "Positiva hacia arriba; negativa hacia abajo."
+        : elementos.modo.value === "caida"
+          ? "En caída libre se parte del reposo; este valor no se utiliza."
+          : "Sentido positivo hacia la derecha.";
+      elementos.velocidad.disabled = elementos.modo.value === "caida";
+      elementos.ecuacion.textContent = esHorizontal
+        ? "x = v₀·t + ½·a·t²; v = v₀ + a·t. Aceleración neta = aceleración manual + F / m."
+        : "Modelo con aire: a = −g − (k/m)·v·|v|. El arrastre crece con la rapidez y frena la caída; con k = 0 se recupera la caída ideal.";
+      elementos.mensajeError.hidden = true;
+      if (estado === "Lista" || estado === "Reiniciada") {
+        configurarLimites();
+        try {
+          configuracion = leerConfiguracion();
+          reiniciarEstadoVertical();
+          actualizarLecturas(0);
+          dibujar();
+        } catch (error) {
+          configuracion = null;
+          mostrarError(error.message);
+          dibujar();
+        }
+      }
+    }
+
+    function mostrarError(mensaje) {
+      elementos.mensajeError.textContent = mensaje;
+      elementos.mensajeError.hidden = false;
+    }
+
+    function ocultarError() {
+      elementos.mensajeError.textContent = "";
+      elementos.mensajeError.hidden = true;
+    }
+
+    function cambiarEstado(nuevoEstado) {
+      estado = nuevoEstado;
+      elementos.estado.textContent = nuevoEstado;
+      elementos.estado.dataset.estado = nuevoEstado;
+      elementos.pausar.disabled = nuevoEstado !== "En curso" && nuevoEstado !== "Pausada";
+      elementos.pausar.textContent = nuevoEstado === "Pausada" ? "Reanudar" : "Pausar";
+      elementos.iniciar.disabled = nuevoEstado === "En curso" || nuevoEstado === "Pausada";
+      const bloquearControles = nuevoEstado === "En curso" || nuevoEstado === "Pausada";
+      elementos.modo.disabled = bloquearControles;
+      for (const entrada of document.querySelectorAll("input")) {
+        entrada.disabled = bloquearControles || (entrada.id === "velocidad" && elementos.modo.value === "caida");
+      }
+    }
+
+    function actualizarLecturas(t) {
+      const resultado = calcular(t);
+      elementos.lienzo.dataset.x = String(resultado.x);
+      elementos.lienzo.dataset.y = String(resultado.y);
+      document.querySelector("#valor-tiempo").textContent = `${formatear(t)} s`;
+      document.querySelector("#valor-posicion").textContent = `${formatear(resultado.x)}, ${formatear(resultado.y)} m`;
+      document.querySelector("#valor-velocidad").textContent = `${formatear(resultado.velocidad)} m/s`;
+      document.querySelector("#valor-aceleracion").textContent = `${formatear(resultado.aceleracion)} m/s²`;
+      return resultado;
+    }
+
+    function formatear(valor) {
+      if (!Number.isFinite(valor)) return "—";
+      return new Intl.NumberFormat("es-ES", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(valor);
+    }
+
+    function formatearRango(valor) {
+      return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 }).format(valor);
+    }
+
+    function iniciar() {
+      ocultarError();
+      try {
+        configuracion = leerConfiguracion();
+      } catch (error) {
+        mostrarError(error.message);
+        return;
+      }
+
+      if (estado === "Completada" || estado === "Reiniciada") {
+        tiempoActual = 0;
+        corridaFinalizada = false;
+      }
+      elementos.resultado.hidden = true;
+      elementos.guardar.disabled = true;
+      if (estado === "Completada" || estado === "Reiniciada" || estado === "Lista") {
+        reiniciarEstadoVertical();
+      }
+      if (configuracion.modo !== "horizontal"
+          && estadoVertical.altura <= 0
+          && estadoVertical.velocidad <= 0) {
+        tiempoActual = 0;
+        terminarPorImpacto();
+        return;
+      }
+      cambiarEstado("En curso");
+      marcaTiempo = null;
+      idAnimacion = requestAnimationFrame(animar);
+    }
+
+    function animar(marcaActual) {
+      if (estado !== "En curso") return;
+      if (marcaTiempo === null) marcaTiempo = marcaActual;
+      const delta = Math.min(0.1, Math.max(0, (marcaActual - marcaTiempo) / 1000));
+      marcaTiempo = marcaActual;
+      const tiempoObjetivo = Math.min(configuracion.duracion, tiempoActual + delta);
+      let impacto = false;
+
+      if (configuracion.modo === "horizontal") {
+        tiempoActual = tiempoObjetivo;
+      } else {
+        while (tiempoActual < tiempoObjetivo) {
+          const coeficienteArrastre = configuracion.resistencia / configuracion.masa;
+          const rigidez = 2 * coeficienteArrastre * Math.abs(estadoVertical.velocidad);
+          const pasoEstable = rigidez > 0 ? 0.2 / rigidez : 0.005;
+          const paso = Math.min(0.005, pasoEstable, tiempoObjetivo - tiempoActual);
+          const anterior = estadoVertical;
+          const siguiente = pasoVertical(anterior, paso);
+          if (anterior.altura > 0 && siguiente.altura <= 0) {
+            let bajo = 0;
+            let alto = paso;
+            for (let i = 0; i < 24; i += 1) {
+              const mitad = (bajo + alto) / 2;
+              if (pasoVertical(anterior, mitad).altura > 0) bajo = mitad;
+              else alto = mitad;
+            }
+            const fraccion = (bajo + alto) / 2;
+            estadoVertical = pasoVertical(anterior, fraccion);
+            estadoVertical.altura = 0;
+            tiempoActual += fraccion;
+            impacto = true;
+            break;
+          }
+          estadoVertical = siguiente;
+          tiempoActual += paso;
+        }
+      }
+
+      actualizarLecturas(tiempoActual);
+      dibujar();
+      if (impacto) {
+        terminarPorImpacto();
+        return;
+      }
+      if (tiempoActual >= configuracion.duracion) {
+        terminarPorDuracion();
+        return;
+      }
+      idAnimacion = requestAnimationFrame(animar);
+    }
+
+    function terminarPorImpacto() {
+      if (idAnimacion !== null) cancelAnimationFrame(idAnimacion);
+      idAnimacion = null;
+      const resultado = actualizarLecturas(tiempoActual);
+      dibujar();
+      corridaFinalizada = true;
+      cambiarEstado("Completada");
+      elementos.guardar.disabled = false;
+      elementos.resultado.textContent = `¡Impacto con el suelo! Tiempo de caída: ${formatear(tiempoActual)} s. Velocidad de impacto: ${formatear(resultado.velocidad)} m/s (rapidez ${formatear(Math.abs(resultado.velocidad))} m/s).`;
+      elementos.resultado.hidden = false;
+    }
+
+    function terminarPorDuracion() {
+      if (idAnimacion !== null) cancelAnimationFrame(idAnimacion);
+      idAnimacion = null;
+      const resultado = actualizarLecturas(tiempoActual);
+      corridaFinalizada = true;
+      cambiarEstado("Completada");
+      elementos.guardar.disabled = false;
+      elementos.resultado.textContent = `Tiempo de simulación completado. Posición final: (${formatear(resultado.x)}, ${formatear(resultado.y)}) m; velocidad final: ${formatear(resultado.velocidad)} m/s.`;
+      elementos.resultado.hidden = false;
+    }
+
+    function alternarPausa() {
+      if (estado === "En curso") {
+        if (idAnimacion !== null) cancelAnimationFrame(idAnimacion);
+        idAnimacion = null;
+        cambiarEstado("Pausada");
+      } else if (estado === "Pausada") {
+        cambiarEstado("En curso");
+        marcaTiempo = null;
+        idAnimacion = requestAnimationFrame(animar);
+      }
+    }
+
+    function reiniciar() {
+      if (idAnimacion !== null) cancelAnimationFrame(idAnimacion);
+      idAnimacion = null;
+      tiempoActual = 0;
+      marcaTiempo = null;
+      corridaFinalizada = false;
+      elementos.guardar.disabled = true;
+      elementos.resultado.hidden = true;
+      ocultarError();
+      cambiarEstado("Reiniciada");
+      try {
+        configuracion = leerConfiguracion();
+        reiniciarEstadoVertical();
+        actualizarLecturas(0);
+      } catch (error) {
+        configuracion = null;
+        mostrarError(error.message);
+      }
+      dibujar();
+    }
+
+    function guardarSimulacion() {
+      if (!corridaFinalizada || !configuracion) return;
+      const final = calcular(tiempoActual);
+      simulacionesGuardadas += 1;
+      elementos.filaVacia?.remove();
+      const fila = document.createElement("tr");
+      const columnas = [
+        String(simulacionesGuardadas),
+        nombresModos[configuracion.modo],
+        formatear(configuracion.masa),
+        formatear(configuracion.modo === "caida" ? 0 : configuracion.velocidadInicial),
+        configuracion.modo === "horizontal" ? formatear(configuracion.aceleracionManual) : "—",
+        configuracion.modo === "horizontal" ? formatear(configuracion.fuerza) : "—",
+        formatear(final.aceleracion),
+        configuracion.modo === "horizontal" ? "—" : formatear(configuracion.gravedad),
+        configuracion.modo === "horizontal" ? "—" : formatear(configuracion.resistencia),
+        configuracion.modo === "horizontal" ? "—" : formatear(configuracion.alturaInicial),
+        formatear(configuracion.duracion),
+        `(${formatear(final.x)}, ${formatear(final.y)})`,
+        `${formatear(final.velocidad)} m/s`,
+        `${formatear(tiempoActual)} s`
+      ];
+      for (const texto of columnas) {
+        const celda = document.createElement("td");
+        celda.textContent = texto;
+        fila.append(celda);
+      }
+      elementos.filas.append(fila);
+      elementos.guardar.disabled = true;
+    }
+
+    function limpiarTabla() {
+      elementos.filas.replaceChildren();
+      const fila = document.createElement("tr");
+      fila.id = "fila-vacia";
+      const celda = document.createElement("td");
+      celda.className = "vacio";
+      celda.colSpan = 14;
+      celda.textContent = "Todavía no hay simulaciones guardadas.";
+      fila.append(celda);
+      elementos.filas.append(fila);
+      simulacionesGuardadas = 0;
+    }
+
+    function dibujar() {
+      const lienzo = elementos.lienzo;
+      const rectangulo = lienzo.getBoundingClientRect();
+      if (!rectangulo.width || !rectangulo.height) return;
+      const escalaDpr = window.devicePixelRatio || 1;
+      lienzo.width = Math.round(rectangulo.width * escalaDpr);
+      lienzo.height = Math.round(rectangulo.height * escalaDpr);
+      contexto.setTransform(escalaDpr, 0, 0, escalaDpr, 0, 0);
+
+      const ancho = rectangulo.width;
+      const alto = rectangulo.height;
+      contexto.clearRect(0, 0, ancho, alto);
+      const cielo = contexto.createLinearGradient(0, 0, 0, alto);
+      cielo.addColorStop(0, "#eaf4ff");
+      cielo.addColorStop(1, "#fbfdff");
+      contexto.fillStyle = cielo;
+      contexto.fillRect(0, 0, ancho, alto);
+      contexto.fillStyle = "rgb(255 208 112 / 78%)";
+      contexto.beginPath();
+      contexto.arc(ancho - 58, 52, 22, 0, Math.PI * 2);
+      contexto.fill();
+      dibujarNube(ancho * 0.18, 60, 0.8);
+      dibujarNube(ancho * 0.67, 92, 0.6);
+
+      const margen = { izquierda: 54, derecha: 20, arriba: 22, abajo: 42 };
+      const anchoUtil = Math.max(1, ancho - margen.izquierda - margen.derecha);
+      const altoUtil = Math.max(1, alto - margen.arriba - margen.abajo);
+      const esHorizontal = configuracion?.modo === "horizontal";
+      let xMin = 0;
+      let xMax = 10;
+      let yMax = 10;
+
+      if (configuracion && esHorizontal) {
+        const xFinal = configuracion.velocidadInicial * configuracion.duracion
+          + 0.5 * configuracion.aceleracionNeta * configuracion.duracion ** 2;
+        const extremos = [0, xFinal];
+        if (configuracion.aceleracionNeta !== 0) {
+          const tExtremo = -configuracion.velocidadInicial / configuracion.aceleracionNeta;
+          if (tExtremo > 0 && tExtremo < configuracion.duracion) extremos.push(calcular(tExtremo).x);
+        }
+        xMin = Math.min(...extremos);
+        xMax = Math.max(...extremos);
+        if (xMax - xMin < 1) { xMin -= 0.5; xMax += 0.5; }
+        const margenX = (xMax - xMin) * 0.08;
+        xMin -= margenX;
+        xMax += margenX;
+      } else if (configuracion) {
+        const v0 = configuracion.modo === "caida" ? 0 : configuracion.velocidadInicial;
+        const alturaMaximaEstimada = v0 > 0 && configuracion.gravedad > 0
+          ? configuracion.alturaInicial + v0 ** 2 / (2 * configuracion.gravedad)
+          : configuracion.alturaInicial + Math.max(0, v0) * configuracion.duracion;
+        yMax = Math.max(configuracion.alturaInicial, estadoVertical.altura, alturaMaximaEstimada, 1) * 1.15;
+      }
+
+      const escala = esHorizontal
+        ? Math.min(anchoUtil / (xMax - xMin), altoUtil / 4)
+        : Math.min(anchoUtil / 8, altoUtil / yMax);
+      const pisoY = margen.arriba + altoUtil;
+      const origenX = esHorizontal
+        ? margen.izquierda + (-xMin) * escala
+        : margen.izquierda + anchoUtil / 2;
+      const posicionY = altura => pisoY - altura * escala;
+      const unidad = escalaMayor(escala);
+
+      const suelo = contexto.createLinearGradient(0, pisoY, 0, alto);
+      suelo.addColorStop(0, "#b8d9a1");
+      suelo.addColorStop(1, "#e5f1d8");
+      contexto.fillStyle = suelo;
+      contexto.fillRect(0, pisoY, ancho, alto - pisoY);
+
+      contexto.strokeStyle = "#e7edf5";
+      contexto.lineWidth = 1;
+      contexto.font = "11px system-ui, sans-serif";
+      contexto.fillStyle = "#76849a";
+      contexto.textAlign = "center";
+      for (let x = margen.izquierda; x <= ancho - margen.derecha; x += unidad * escala) {
+        contexto.beginPath();
+        contexto.moveTo(x, margen.arriba);
+        contexto.lineTo(x, pisoY);
+        contexto.stroke();
+        if (esHorizontal) {
+          const marca = (x - origenX) / escala;
+          contexto.fillText(`${formatear(marca)} m`, x, pisoY + 18);
+        }
+      }
+      if (!esHorizontal) {
+        contexto.textAlign = "right";
+        for (let y = pisoY; y >= margen.arriba; y -= unidad * escala) {
+          contexto.beginPath();
+          contexto.moveTo(margen.izquierda, y);
+          contexto.lineTo(ancho - margen.derecha, y);
+          contexto.stroke();
+          contexto.fillText(`${formatear((pisoY - y) / escala)} m`, margen.izquierda - 8, y + 4);
+        }
+      }
+
+      contexto.strokeStyle = "#71809a";
+      contexto.lineWidth = 2;
+      contexto.beginPath();
+      contexto.moveTo(margen.izquierda, pisoY);
+      contexto.lineTo(ancho - margen.derecha, pisoY);
+      contexto.stroke();
+      contexto.fillStyle = "#506078";
+      contexto.textAlign = "left";
+      contexto.fillText(esHorizontal ? "Suelo · eje x" : "Suelo · y = 0 m", margen.izquierda + 5, pisoY - 9);
+
+      if (!configuracion) return;
+      const actual = calcular(tiempoActual);
+      const px = esHorizontal ? origenX + actual.x * escala : origenX;
+      const py = posicionY(Math.max(0, actual.y));
+      const radio = 14;
+
+      if (esHorizontal) {
+        contexto.fillStyle = "#dce8ff";
+        contexto.beginPath();
+        contexto.moveTo(origenX, pisoY);
+        for (let i = 0; i <= 80; i += 1) {
+          const t = configuracion.duracion * i / 80;
+          const x = calcular(t).x;
+          contexto.lineTo(origenX + x * escala, pisoY);
+        }
+        contexto.lineTo(origenX, pisoY);
+        contexto.fill();
+      } else {
+        const inicio = posicionY(configuracion.alturaInicial);
+        contexto.setLineDash([5, 5]);
+        contexto.strokeStyle = "#7a9be0";
+        contexto.lineWidth = 2;
+        contexto.beginPath();
+        contexto.moveTo(origenX, inicio);
+        contexto.lineTo(origenX, py - radio);
+        contexto.stroke();
+        contexto.setLineDash([]);
+      }
+
+      const alturaSombra = Math.max(0, actual.y);
+      contexto.fillStyle = `rgb(44 62 47 / ${Math.max(0.08, 0.2 - alturaSombra / (yMax * 8))})`;
+      contexto.beginPath();
+      contexto.ellipse(px, pisoY - 2, radio * (1.3 - Math.min(0.5, alturaSombra / (yMax * 3))), 4, 0, 0, Math.PI * 2);
+      contexto.fill();
+      const esfera = contexto.createRadialGradient(
+        px - radio * 0.38, py - radio * 1.38, radio * 0.08,
+        px, py - radio, radio
+      );
+      esfera.addColorStop(0, "#dce8ff");
+      esfera.addColorStop(0.38, "#6f99fa");
+      esfera.addColorStop(1, "#2853b5");
+      contexto.fillStyle = esfera;
+      contexto.beginPath();
+      contexto.arc(px, py - radio, radio, 0, Math.PI * 2);
+      contexto.fill();
+    }
+
+    function dibujarNube(x, y, escala) {
+      contexto.fillStyle = "rgb(255 255 255 / 78%)";
+      contexto.beginPath();
+      contexto.ellipse(x, y, 25 * escala, 9 * escala, 0, 0, Math.PI * 2);
+      contexto.ellipse(x - 12 * escala, y - 5 * escala, 11 * escala, 10 * escala, 0, 0, Math.PI * 2);
+      contexto.ellipse(x + 2 * escala, y - 9 * escala, 14 * escala, 13 * escala, 0, 0, Math.PI * 2);
+      contexto.ellipse(x + 15 * escala, y - 3 * escala, 12 * escala, 9 * escala, 0, 0, Math.PI * 2);
+      contexto.fill();
+    }
+
+    function escalaMayor(escala) {
+      const objetivoPixeles = 58;
+      const metros = objetivoPixeles / escala;
+      const potencia = 10 ** Math.floor(Math.log10(Math.max(metros, 0.0001)));
+      const opciones = [1, 2, 5, 10].map(valor => valor * potencia);
+      return opciones.find(valor => valor * escala >= objetivoPixeles) || opciones[3];
+    }
+
+    elementos.iniciar.addEventListener("click", iniciar);
+    elementos.pausar.addEventListener("click", alternarPausa);
+    elementos.reiniciar.addEventListener("click", reiniciar);
+    elementos.guardar.addEventListener("click", guardarSimulacion);
+    elementos.limpiar.addEventListener("click", limpiarTabla);
+    elementos.modo.addEventListener("change", actualizarModo);
+
+    for (const entrada of document.querySelectorAll("input")) {
+      entrada.addEventListener("input", () => {
+        entrada.removeAttribute("aria-invalid");
+        ocultarError();
+        if (estado === "Lista" || estado === "Reiniciada") {
+          try {
+            configuracion = leerConfiguracion();
+            reiniciarEstadoVertical();
+            actualizarLecturas(0);
+          } catch (error) {
+            configuracion = null;
+            mostrarError(error.message);
+          }
+          dibujar();
+        }
+      });
+    }
+
+    window.addEventListener("resize", dibujar);
+
+    configurarLimites();
+    try {
+      configuracion = leerConfiguracion();
+      actualizarLecturas(0);
+    } catch (error) {
+      mostrarError(error.message);
+    }
+    actualizarModo();
+    dibujar();
+  </script>
+</body>
+</html>
+
+<!--
+Variables y fórmulas:
+- masa (m), en kg: debe ser positiva; relaciona fuerza y aceleración mediante la segunda ley de Newton.
+- velocidadInicial (v₀), en m/s: velocidad al inicio; en lanzamiento vertical el signo indica arriba o abajo.
+- aceleracionManual (a_manual), en m/s²: aceleración extra configurada para el MRUA horizontal.
+- fuerza (F), en N: fuerza horizontal aplicada; su contribución a la aceleración es F / m.
+- gravedad (g), en m/s²: aceleración hacia abajo; se usa con signo negativo en el eje vertical.
+- resistencia (k), en kg/m: coeficiente de arrastre cuadrático del aire; k = 0 representa vacío.
+- duracion (t_max), en s: límite de tiempo de la corrida si no ocurre antes el impacto.
+- alturaInicial (h₀), en m: altura del cuerpo sobre el suelo al comienzo del movimiento vertical.
+- MRUA horizontal: a = a_manual + F/m; v = v₀ + a·t; x = v₀·t + ½·a·t².
+- Movimiento vertical con aire: a = −g − (k/m)·v·|v|; se integra numéricamente con Runge-Kutta de cuarto orden.
+  La fuerza de arrastre es −k·v·|v|, opuesta al movimiento, así que a igual forma y k
+  su efecto por unidad de masa es mayor para el objeto ligero. La caída ideal se obtiene con k = 0.
+- El contacto con el suelo se detecta durante la integración y el instante de impacto se refina
+  dentro del último paso, evitando que la frecuencia de actualización determine el resultado.
+- Rangos de entrada: masa 0,1–1.000 kg; velocidad −50–50 m/s; aceleración manual −100–100 m/s²;
+  fuerza −10.000–10.000 N; gravedad 0–30 m/s²; resistencia 0–0,5 kg/m;
+  duración 0,1–120 s y altura 0–10.000 m.
+-->
